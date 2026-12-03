@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snake & Ladder Game By Krish and Anmol</title>
+<style>
+:root{--bg1:#1e1b4b;--bg2:#4c1d95;--card:rgba(255,255,255,.12);--text:#fff;--cell1:#fef3c7;--cell2:#fde68a;--cellt:#78350f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--cell1:#3b3566;--cell2:#2f2a55;--cellt:#e9d5ff}}
+*{box-sizing:border-box}
+body{margin:0 auto;width:100%;max-width:430px;height:100vh;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text);background:linear-gradient(135deg,var(--bg1),var(--bg2));display:flex;flex-direction:column;align-items:center;padding:6px 10px}
+body>*{flex-shrink:0}
+h1{margin:2px 0 10px;font-size:clamp(1.3rem,7.2vw,2rem);font-weight:900;text-align:center;letter-spacing:2px;transform:perspective(700px) rotateX(14deg)}
+.ttl span{display:inline-block;color:#fff7c2;text-shadow:0 1px 0 #fde047,0 2px 0 #fbbf24,0 3px 0 #f59e0b,0 4px 0 #d97706,0 5px 0 #b45309,0 6px 0 #92400e,0 7px 0 #78350f,0 9px 8px rgba(0,0,0,.45),0 14px 20px rgba(0,0,0,.35)}
+.em{display:inline-block;filter:drop-shadow(0 2px 0 #78350f) drop-shadow(0 4px 0 #5b2a0b) drop-shadow(0 8px 6px rgba(0,0,0,.45))}
+[data-ic]{display:inline-block;vertical-align:middle}
+.names{grid-area:3/1/4/3;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0}
+.nm{display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.14);border-radius:12px;padding:2px 6px}
+.nm .pi{flex:none;width:22px;height:22px;margin-right:2px}
+.nm{min-width:0;height:34px}
+.nm input{width:100%}
+.names[data-n="3"]{grid-template-columns:repeat(3,1fr)}
+.names[data-n="3"] .nm{padding:2px 4px}
+.nm input{flex:1;min-width:0;border:0;background:transparent;color:#fff;font:inherit;font-size:.85rem;padding:4px;outline:0}
+.nm input::placeholder{color:rgba(255,255,255,.6)}
+.pi{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;vertical-align:middle;border:2px solid #fff;margin-right:4px}
+#dice svg{width:76px;height:76px;display:block}
+.em.s{transform:rotate(-8deg)}
+.em.l{transform:rotate(6deg)}
+@keyframes drop{from{opacity:0;transform:translateY(-40px) scale(.7)}to{opacity:1;transform:none}}
+@keyframes wave{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.12)}}
+@keyframes hue{0%,100%{color:#fde047}25%{color:#fb923c}50%{color:#f472b6}75%{color:#22d3ee}}
+@keyframes wiggle{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg) scale(1.15)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-7px) rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){h1,.ttl span,.em{animation:none!important}}
+.sub{margin:0 0 6px;font-size:.78rem;opacity:.85;text-align:center}
+@media(max-height:700px){.sub{display:none}}
+.players{display:flex;gap:6px;flex-wrap:nowrap;justify-content:center;margin-bottom:8px;width:100%}
+.pcard{flex:1;min-width:0;background:var(--card);border:2px solid transparent;border-radius:12px;padding:4px 6px;text-align:center;transition:.25s}
+.pcard.active{border-color:#fde047;transform:scale(1.04);box-shadow:0 0 16px rgba(253,224,71,.5)}
+.pcard h3{margin:0;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcard p{margin:1px 0 0;font-size:.72rem}.pcard .pi{width:20px;height:20px;margin-right:2px}
+.stage{flex:1 1 0;min-height:0;width:100%;container-type:size;display:flex;align-items:center;justify-content:center}
+.wrap{container-type:inline-size;position:relative;width:min(100cqw,calc(100cqh*.909));aspect-ratio:10/11;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45);border:4px solid #fde047}
+#board{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);width:100%;height:90.909%}
+.cell{border:1px solid rgba(124,58,237,.55);display:flex;align-items:flex-start;justify-content:flex-start;padding:2px 3px;font-size:clamp(.5rem,1.9vw,.8rem);font-weight:700;color:var(--cellt)}
+.cell.a{background:var(--cell1)}.cell.b{background:var(--cell2)}
+svg.over{position:absolute;left:0;top:0;width:100%;height:90.909%;pointer-events:none}
+.tray{position:absolute;left:0;right:0;bottom:0;height:9.09%;background:linear-gradient(90deg,#78350f,#451a03);color:#fde047;font-weight:800;font-size:2.8cqw;letter-spacing:3px;display:flex;align-items:center;justify-content:flex-end;padding-right:4%}
+.tok{position:absolute;width:7%;aspect-ratio:1;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:4.6cqw;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.6),0 0 10px currentColor;transition:left .2s ease,top .2s ease;z-index:5}
+.legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:6px 0;font-size:.74rem}
+.panel{background:var(--card);border-radius:16px;padding:8px 10px;width:100%;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;text-align:left}
+.panel h2{margin:0 0 6px;font-size:1.1rem}
+#dice{font-size:3.4rem;line-height:1;display:inline-block;margin:4px 0}
+#dice.roll{animation:spin .6s}
+@keyframes spin{to{transform:rotate(540deg) scale(1.2)}}
+#msg{grid-area:1/2/3/3;min-height:0;margin:0;font-size:.9rem;line-height:1.35}
+button,select{font:inherit;border:0;border-radius:12px;padding:8px 14px;font-weight:700;cursor:pointer}
+.dicebtn{grid-area:1/1/2/2;justify-self:center;background:transparent;padding:6px;border-radius:22px;transition:transform .15s}
+.dicebtn:active{transform:scale(.92)}
+.dicebtn:not(:disabled){animation:pulse 1.6s ease-in-out infinite}
+.hint{grid-area:2/1/3/2;text-align:center;font-size:.72rem;opacity:.8;margin:0}
+@keyframes pulse{0%,100%{filter:drop-shadow(0 0 0 rgba(253,224,71,0))}50%{filter:drop-shadow(0 0 12px rgba(253,224,71,.9))}}
+#roll:disabled{opacity:.85;cursor:not-allowed}
+#restart,#mute{background:#fff;color:#4c1d95}
+select{background:#fff;color:#4c1d95;padding:8px 6px}
+.btns{grid-area:4/1/5/3;display:flex;gap:8px;justify-content:center;flex-wrap:nowrap}
+footer{margin-top:6px;opacity:.8;font-size:.7rem;text-align:center}
+@media(min-width:900px){
+  body{display:grid;max-width:1100px;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto auto auto auto auto 1fr auto;column-gap:28px;align-items:start;padding:10px 20px}
+  body>h1,body>.sub,body>footer{grid-column:1/-1;justify-self:center}
+  h1{font-size:2.6rem;margin:4px 0 12px}
+  .sub{display:block;font-size:.95rem}
+  .stage{grid-column:1;grid-row:3/7;align-self:stretch}
+  .players{grid-column:2;grid-row:3}
+  .legend{grid-column:2;grid-row:4;font-size:.9rem}
+  .panel{grid-column:2;grid-row:5;padding:16px;gap:8px 16px}
+  .pcard h3{font-size:.9rem}
+  #dice svg{width:96px;height:96px}
+  #msg{font-size:1rem}
+  footer{grid-row:7;font-size:.8rem}
+}
+.intro{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 40%,#5b21b6,#1e1b4b 70%);transition:opacity .7s,visibility .7s;cursor:pointer;padding:20px;text-align:center;color:#fff}
+.intro.hide{opacity:0;visibility:hidden}
+.ip{letter-spacing:6px;font-size:.9rem;opacity:.9;animation:fade 1s .2s both}
+.who{display:flex;flex-direction:column;align-items:center;font-weight:900;font-size:clamp(2.4rem,13vw,5rem);line-height:1.1;transform:perspective(700px) rotateX(12deg)}
+.who .w{display:flex}
+.who span{display:inline-block;color:#fff7c2;text-shadow:0 1px 0 #fde047,0 2px 0 #fbbf24,0 3px 0 #f59e0b,0 4px 0 #d97706,0 5px 0 #b45309,0 6px 0 #92400e,0 7px 0 #78350f,0 9px 8px rgba(0,0,0,.45),0 14px 22px rgba(0,0,0,.35);animation:flip .8s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(.5s + var(--i)*.08s)}
+.isub{font-weight:800;letter-spacing:3px;color:#fde047;animation:fade 1s 2s both}
+.tap{font-size:.85rem;opacity:.85;animation:fade 1s 2.6s both}
+.intro .start{position:absolute;bottom:14%;font-weight:800;letter-spacing:4px;font-size:1.05rem;border:2px solid #fde047;color:#fde047;padding:12px 24px;border-radius:30px;animation:pulse2 1.3s ease-in-out infinite}
+.intro.go .start{display:none}
+.intro:not(.go) .ip,.intro:not(.go) .who span,.intro:not(.go) .isub,.intro:not(.go) .tap{animation-play-state:paused}
+@keyframes pulse2{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.07);opacity:1}}
+@keyframes flip{from{opacity:0;transform:rotateX(-90deg) translateY(30px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.win{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:20}
+.win.show{display:flex}
+.win div{background:#fff;color:#4c1d95;padding:28px 34px;border-radius:20px;text-align:center;font-size:1.5rem;font-weight:800}
+.win button{margin-top:14px;background:#f59e0b;color:#451a03}
+</style>
+</head>
+<body>
+<h1><span class="em s" data-ic="snake" data-s="1.2em"></span> <span class="ttl" id="ttl">SNAKE & LADDER</span> <span class="em l" data-ic="ladder" data-s="1.2em"></span></h1>
+<p class="sub">Roll the dice. Climb the ladders. Avoid the snakes!</p>
+<div class="players" id="players"></div>
+<div class="stage"><div class="wrap"><div id="board"></div><svg class="over" id="svg" viewBox="0 0 100 100"></svg><div class="tray">START</div><div id="tokens"></div></div></div>
+<div class="legend"><span><i data-ic="ladder" data-s="20"></i> Ladder = Climb up</span><span><i data-ic="snake" data-s="20"></i> Snake = Slide down</span></div>
+<div class="panel">
+
+<button id="roll" class="dicebtn" aria-label="Tap the dice to roll"><span id="dice"></span></button><div class="hint">Tap the dice to roll</div>
+<div id="msg">Player 1's turn. Roll the dice!</div>
+<div id="names" class="names"></div>
+<div class="btns">
+<select id="count" aria-label="Players"><option value="2">2 Players</option><option value="3">3 Players</option><option value="4">4 Players</option></select>
+
+<button id="mute" aria-label="Toggle sound" data-ic="spk" data-s="20"></button>
+<button id="restart">↻ RESTART</button>
+</div>
+</div>
+<footer>Snake & Ladder Game | Made By Krish & Anmol</footer>
+<div class="intro" id="intro"><div class="ip">PRESENTED BY</div><div class="who" id="who"></div><div class="isub">SNAKE & LADDER</div><div class="tap">Tap to skip</div><div class="start">▶ TAP TO START</div></div>
+<div class="win" id="win"><div><span id="wt" style="display:block"></span><span id="wintext"></span><br><button id="again">Play Again</button></div></div>
+<script>
+const COLORS=['#ef4444','#3b82f6','#22c55e','#a855f7'],PI=['crown','star','bolt','shield'];
+const LADDERS={4:25,13:46,27:53,33:49,42:63,50:69,62:81,74:92};
+const SNAKES={99:41,95:75,89:51,76:28,66:45,54:17,43:18,31:7};
+let n=2,pos=[],turn=0,busy=false,over=false,names=[];
+const nm=i=>(names[i]||'').trim()||`Player ${i+1}`;
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function buildNames(){
+  $('names').dataset.n=n;
+  $('names').innerHTML=Array.from({length:n},(_,i)=>`<label class="nm"><span class="pi" style="background:${COLORS[i]}">${ic(PI[i],15)}</span><input maxlength="12" placeholder="Player ${i+1}" aria-label="Player ${i+1} name"></label>`).join('');
+  $('names').querySelectorAll('input').forEach((el,i)=>{el.value=names[i]||'';el.oninput=()=>{names[i]=el.value;ui()}});
+}
+const $=id=>document.getElementById(id);
+const ST='stroke="rgba(0,0,0,.4)" stroke-width="1" stroke-linejoin="round"';
+const ICONS={
+  crown:`<path d="M3 19L4.5 8l5 5L12 5l2.5 8 5-5L21 19z" fill="#fff" ${ST}/>`,
+  star:`<path d="M12 2l3 6.8 7.4.7-5.6 4.9 1.7 7.2L12 17.8 5.5 21.6l1.7-7.2L1.6 9.5 9 8.8z" fill="#fff" ${ST}/>`,
+  bolt:`<path d="M13.5 1.5L4 14h7l-2 8.5L20 9h-7z" fill="#fff" ${ST}/>`,
+  shield:`<path d="M12 2l8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5z" fill="#fff" ${ST}/><path d="M12 6v12M7 10h10" stroke="rgba(0,0,0,.35)" stroke-width="1.6" stroke-linecap="round"/>`,
+  snake:`<path d="M4 21c-1-5 4-6 8-5s8-1 7-6-7-4-9-6" fill="none" stroke="#16a34a" stroke-width="3.6" stroke-linecap="round"/><path d="M4 21c-1-5 4-6 8-5s8-1 7-6-7-4-9-6" fill="none" stroke="#bbf7d0" stroke-width=".9" stroke-dasharray="1 3" stroke-linecap="round"/><circle cx="10" cy="4.3" r="2.7" fill="#16a34a"/><circle cx="9.1" cy="3.8" r=".65" fill="#fff"/><circle cx="10.9" cy="3.8" r=".65" fill="#fff"/><path d="M8.3 6.3l-1.6 1.4M8.3 6.3l-.1 2" stroke="#ef4444" stroke-width=".7" stroke-linecap="round"/>`,
+  ladder:`<g stroke-linecap="round"><path d="M7 2v20M17 2v20" stroke="#b45309" stroke-width="2.4"/><path d="M7 6h10M7 10.5h10M7 15h10M7 19.5h10" stroke="#f59e0b" stroke-width="1.9"/></g>`,
+  dice:`<rect x="3" y="3" width="18" height="18" rx="4.5" fill="#fff"/><circle cx="8" cy="8" r="1.8" fill="#4c1d95"/><circle cx="12" cy="12" r="1.8" fill="#4c1d95"/><circle cx="16" cy="16" r="1.8" fill="#4c1d95"/>`,
+  trophy:`<path d="M7 3h10v6a5 5 0 0 1-10 0z" fill="#fde047"/><path d="M7 5H3c0 4 2 6 4 6M17 5h4c0 4-2 6-4 6" fill="none" stroke="#fde047" stroke-width="1.6"/><rect x="11" y="14" width="2" height="4" fill="#f59e0b"/><rect x="7" y="18" width="10" height="3" rx="1" fill="#f59e0b"/>`,
+  spk:`<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
+  mute:`<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`
+};
+const ic=(n,s)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" style="display:block">${ICONS[n]}</svg>`;
+const PIPS={1:[[30,30]],2:[[17,17],[43,43]],3:[[17,17],[30,30],[43,43]],4:[[17,17],[43,17],[17,43],[43,43]],5:[[17,17],[43,17],[30,30],[17,43],[43,43]],6:[[17,15],[43,15],[17,30],[43,30],[17,45],[43,45]]};
+const dice=n=>`<svg viewBox="0 0 60 60"><rect x="3" y="3" width="54" height="54" rx="12" fill="#fff" stroke="#fde047" stroke-width="3"/>${PIPS[n].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#4c1d95"/>`).join('')}</svg>`;
+let muted=false,AC=null;
+function tone(f,d,type,v,when,f2){
+  if(muted)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+(when||0);
+    o.type=type||'sine';o.frequency.setValueAtTime(f,s);
+    if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);
+    g.gain.setValueAtTime(v||.15,s);g.gain.exponentialRampToValueAtTime(.001,s+d);
+    o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d);
+  }catch(e){}
+}
+function noise(d,f1,f2,v,when,type){
+  if(muted)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    const len=Math.ceil(AC.sampleRate*d),buf=AC.createBuffer(1,len,AC.sampleRate),da=buf.getChannelData(0);
+    for(let i=0;i<len;i++)da[i]=Math.random()*2-1;
+    const s=AC.currentTime+(when||0),src=AC.createBufferSource(),flt=AC.createBiquadFilter(),g=AC.createGain();
+    src.buffer=buf;flt.type=type||'bandpass';flt.frequency.setValueAtTime(f1,s);flt.frequency.linearRampToValueAtTime(f2,s+d);flt.Q.value=1;
+    g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+d*.25);g.gain.exponentialRampToValueAtTime(.0001,s+d);
+    src.connect(flt);flt.connect(g);g.connect(AC.destination);src.start(s);
+  }catch(e){}
+}
+function eat(){
+  noise(.75,6500,3500,.4,0,'highpass');
+  noise(.08,1800,600,.7,.75,'bandpass');
+  tone(140,.1,'square',.1,.75,60);
+  [0,1,2].forEach(i=>{
+    noise(.14,900,250,.35,.95+i*.3,'lowpass');
+    tone(190-i*20,.2,'sine',.4,.95+i*.3,60);
+  });
+  noise(.5,5500,3000,.22,1.9,'highpass');
+}
+const SFX={
+  tick:()=>{noise(.05,2500+Math.random()*1500,1200,.25,0,'bandpass');tone(180+Math.random()*120,.05,'triangle',.18)},
+  land:()=>{noise(.09,900,300,.5,0,'lowpass');tone(110,.12,'sine',.35,0,70)},
+  step:()=>tone(520,.1,'triangle',.15),
+  bad:()=>tone(200,.25,'square',.1),
+  ladder:()=>[392,494,587,784,988].forEach((f,i)=>tone(f,.18,'triangle',.18,i*.09)),
+  snake:()=>eat(),
+  win:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.25,'square',.12,i*.14))
+};
+const sfx=k=>SFX[k]&&SFX[k]();
+function xy(s){ // center in % of board
+  const i=s-1,r=Math.floor(i/10),c=i%10,col=r%2?9-c:c;
+  return [col*10+5,(9-r)*10+5];
+}
+function build(){
+  const b=$('board');b.innerHTML='';
+  for(let r=9;r>=0;r--)for(let c=0;c<10;c++){
+    const col=r%2?9-c:c,num=r*10+col+1;
+    const d=document.createElement('div');d.className='cell '+((r+col)%2?'a':'b');d.textContent=num;b.appendChild(d);
+  }
+  let s='';
+  for(const [a,z] of Object.entries(LADDERS)){
+    const [x1,y1]=xy(+a),[x2,y2]=xy(z);
+    const dx=y2-y1,dy=x1-x2,l=Math.hypot(dx,dy)||1,ox=dx/l*1.3,oy=dy/l*1.3;
+    s+=`<g stroke="#92400e" stroke-width="1" stroke-linecap="round"><line x1="${x1+ox}" y1="${y1+oy}" x2="${x2+ox}" y2="${y2+oy}"/><line x1="${x1-ox}" y1="${y1-oy}" x2="${x2-ox}" y2="${y2-oy}"/>`;
+    for(let k=1;k<7;k++){const t=k/7,px=x1+(x2-x1)*t,py=y1+(y2-y1)*t;s+=`<line stroke-width=".8" x1="${px+ox}" y1="${py+oy}" x2="${px-ox}" y2="${py-oy}"/>`}
+    s+='</g>';
+  }
+  for(const [a,z] of Object.entries(SNAKES)){
+    const [x1,y1]=xy(+a),[x2,y2]=xy(z),mx=(x1+x2)/2+(y2-y1)*.15,my=(y1+y2)/2-(x2-x1)*.15;
+    s+=`<path d="M${x1} ${y1} Q${mx+6} ${my} ${(x1+x2)/2} ${(y1+y2)/2} T${x2} ${y2}" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" opacity=".9"/><circle cx="${x1}" cy="${y1}" r="2" fill="#15803d"/><circle cx="${x1-.6}" cy="${y1-.5}" r=".4" fill="#fff"/><circle cx="${x1+.6}" cy="${y1-.5}" r=".4" fill="#fff"/>`;
+  }
+  $('svg').innerHTML=s;
+}
+function ui(){
+  $('players').innerHTML=pos.map((p,i)=>`<div class="pcard ${i===turn&&!over?'active':''}"><h3><span class="pi" style="background:${COLORS[i]}">${ic(PI[i],15)}</span>${esc(nm(i))}</h3><p>Position: ${p}</p></div>`).join('');
+  const TK=$('tokens');while(TK.children.length>pos.length)TK.lastChild.remove();
+  pos.forEach((p,i)=>{
+    let t=TK.children[i];if(!t){t=document.createElement('div');t.className='tok';t.style.background=COLORS[i];t.style.color=COLORS[i];t.innerHTML=ic(PI[i],'62%');TK.appendChild(t)}
+    const [x,y]=p?xy(p):[5,105];
+    const grp=pos.map((q,j)=>q===p?j:-1).filter(j=>j>=0),OF=[[-1.7,-1.7],[1.7,1.7],[1.7,-1.7],[-1.7,1.7]],o=p&&grp.length>1?OF[grp.indexOf(i)]:[0,0],off=o[0],offy=o[1];
+    t.style.left=(x-3.5+off)+'%';t.style.top=(y*.90909-3.18+offy/1.1)+'%';
+    if(!p){t.style.left=(3+i*8.5)+'%';t.style.top='92.3%'}
+    
+  });
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function roll(){
+  if(busy||over)return;busy=true;$('roll').disabled=true;
+  const d=$('dice'),faces=['⚀','⚁','⚂','⚃','⚄','⚅'];
+  d.classList.remove('roll');void d.offsetWidth;d.classList.add('roll');
+  for(let i=0;i<6;i++){d.innerHTML=dice(1+Math.floor(Math.random()*6));sfx('tick');await sleep(90)}
+  const v=1+Math.floor(Math.random()*6);d.innerHTML=dice(v);sfx('land');
+  const me=nm(turn);
+  if(pos[turn]+v>100){sfx('bad');$('msg').textContent=`${me} rolled ${v}. Need exact roll to reach 100!`}
+  else{
+    for(let i=0;i<v;i++){pos[turn]++;sfx('step');ui();await sleep(230)}
+    let m=`${me} rolled ${v}.`;
+    const p=pos[turn];
+    if(LADDERS[p]){await sleep(300);pos[turn]=LADDERS[p];sfx('ladder');m+=` Ladder! Climbed to ${pos[turn]}!`;ui()}
+    else if(SNAKES[p]){await sleep(300);pos[turn]=SNAKES[p];sfx('snake');m+=` Snake! Slid down to ${pos[turn]}!`;ui()}
+    $('msg').textContent=m;
+    if(pos[turn]===100){over=true;sfx('win');ui();$('wt').innerHTML=ic('trophy',72);$('wintext').textContent=`${me} wins!`;$('win').classList.add('show');busy=false;return}
+    if(v===6){$('msg').textContent+=` Rolled a 6 — roll again!`;busy=false;$('roll').disabled=false;ui();return}
+  }
+  turn=(turn+1)%n;ui();
+  $('msg').textContent+=` ${nm(turn)}'s turn.`;
+  busy=false;$('roll').disabled=false;
+}
+function start(){
+  n=+$('count').value;buildNames();pos=Array(n).fill(0);turn=0;busy=false;over=false;
+  $('roll').disabled=false;$('dice').innerHTML=dice(5);$('win').classList.remove('show');
+  $('msg').textContent=`${nm(0)}'s turn. Roll the dice!`;ui();
+}
+$('mute').onclick=()=>{muted=!muted;$('mute').innerHTML=ic(muted?'mute':'spk',20)};
+$('roll').onclick=roll;$('restart').onclick=start;$('again').onclick=start;$('count').onchange=start;
+document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic,e.dataset.s||24));
+$('ttl').innerHTML=[...'SNAKE & LADDER'].map((c,i)=>`<span style="--i:${i}">${c===' '?'&nbsp;':c==='&'?'&amp;':c}</span>`).join('');
+build();start();
+(function(){
+  const w=[['KRISH',1],['&',.55],['ANMOL',1]];let k=0;
+  $('who').innerHTML=w.map(([t,s])=>`<div class="w" style="font-size:${s}em">${[...t].map(c=>`<span style="--i:${k++}">${c==='&'?'&amp;':c}</span>`).join('')}</div>`).join('');
+  let done=false;
+  const go=snd=>{if(done)return;done=true;$('intro').classList.add('hide');if(snd){tone(523,.15,'triangle',.2);tone(784,.25,'triangle',.2,.12)}};
+  function introSfx(){
+    noise(1.2,300,7000,.35,0,'highpass');
+    tone(90,1.4,'sine',.5,0,35);
+    for(let i=0;i<11;i++)tone(380+i*40,.14,'triangle',.16,.55+i*.08);
+    [262,330,392,523].forEach(f=>tone(f,.9,'sawtooth',.07,1.55));
+    tone(65,.9,'sine',.5,1.55,40);
+    [1047,1319,1568,2093,2637].forEach((f,i)=>tone(f,.3,'sine',.12,1.9+i*.09));
+  }
+  let started=false;
+  $('intro').onclick=()=>{if(!started){started=true;$('intro').classList.add('go');introSfx();setTimeout(()=>go(false),5200)}else go(true)};
+  
+})();
+</script>
+</body>
+</html>
